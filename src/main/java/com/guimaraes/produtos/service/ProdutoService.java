@@ -3,6 +3,8 @@ package com.guimaraes.produtos.service;
 import com.guimaraes.produtos.dto.ProdutoRequestDTO;
 import com.guimaraes.produtos.dto.ProdutoResponseDTO;
 import com.guimaraes.produtos.enums.CategoriaProduto;
+import com.guimaraes.produtos.enums.DirecaoOrdenacao;
+import com.guimaraes.produtos.enums.TipoOrdenacao;
 import com.guimaraes.produtos.infra.EntityRegisteredException;
 import com.guimaraes.produtos.mapper.ProdutoMapper;
 import com.guimaraes.produtos.model.entities.Produto;
@@ -10,11 +12,16 @@ import com.guimaraes.produtos.repositories.ProdutoRepository;
 
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.security.SecureRandom;
+import java.util.List;
 
 @RequiredArgsConstructor
 @Service
@@ -38,6 +45,38 @@ public class ProdutoService {
         return ResponseEntity.status(HttpStatus.CREATED).body(produtoMapper.map(produtoCadastrado));
     }
 
+    @Transactional(readOnly = true)
+    public List<ProdutoResponseDTO> findAllBy(
+            CategoriaProduto categoriaProduto,
+            int numeroPagina,
+            int totalItens,
+            TipoOrdenacao ordenarPor,
+            DirecaoOrdenacao direcao
+    ){
+        
+        Page<Produto> pagina;
+        List<ProdutoResponseDTO> produtos;
+
+        Sort sort = resolverOrdenacao(ordenarPor, direcao);
+
+        if (categoriaProduto == null){
+            pagina = produtoRepository.findAll(PageRequest.of(
+                    numeroPagina, totalItens, sort
+            ));
+            produtos = pagina.map(produtoMapper::map).getContent();
+            return produtos;
+
+        }
+
+        pagina = produtoRepository.findByCategoriaProduto(
+                categoriaProduto,
+                PageRequest.of(numeroPagina, totalItens, sort)
+        );
+
+        produtos = pagina.map(produtoMapper::map).getContent();
+        return produtos;
+    }
+
     private String gerarCodigoUnico(CategoriaProduto categoria) {
         String prefixo = categoria.name().substring(0, 3);
         String codigo;
@@ -48,6 +87,12 @@ public class ProdutoService {
         } while (produtoRepository.existsByCodigo(codigo));
 
         return codigo;
+    }
+
+    private Sort resolverOrdenacao(TipoOrdenacao ordenarPor, DirecaoOrdenacao direcaoOrdenacao) {
+        TipoOrdenacao tipo = (ordenarPor != null) ? ordenarPor : TipoOrdenacao.NOME;
+        DirecaoOrdenacao direcao = (direcaoOrdenacao != null) ? direcaoOrdenacao : DirecaoOrdenacao.ASC;
+        return Sort.by(direcao.toSortDirection(), tipo.getTipo());
     }
 
 }
