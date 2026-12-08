@@ -41,4 +41,10 @@ public class ProdutoController {
         return ResponseEntity.ok(produtos);
     }
 
+    @GetMapping("/{codigo}")
+    public ResponseEntity<ProdutoResponseDTO> findByCodigo(@PathVariable String codigo){
+
+        return ResponseEntity.ok(produtoService.findByCodigo(codigo));
+    }
+
 }

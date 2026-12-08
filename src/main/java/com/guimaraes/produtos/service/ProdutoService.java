@@ -9,7 +9,7 @@ import com.guimaraes.produtos.infra.EntityRegisteredException;
 import com.guimaraes.produtos.mapper.ProdutoMapper;
 import com.guimaraes.produtos.model.entities.Produto;
 import com.guimaraes.produtos.repositories.ProdutoRepository;
-
+import jakarta.persistence.EntityNotFoundException;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -77,6 +77,16 @@ public class ProdutoService {
         return produtos;
     }
 
+    @Transactional(readOnly = true)
+    public ProdutoResponseDTO findByCodigo(String codigo){
+
+        String codigoNormalizado = normalizaCodigo(codigo);
+
+        return produtoRepository.findByCodigo(codigoNormalizado)
+                .map(produto -> produtoMapper.map(produto))
+                .orElseThrow(() -> new EntityNotFoundException("Produto não encontrado: " + codigoNormalizado));
+    }
+
     private String gerarCodigoUnico(CategoriaProduto categoria) {
         String prefixo = categoria.name().substring(0, 3);
         String codigo;
@@ -93,6 +103,13 @@ public class ProdutoService {
         TipoOrdenacao tipo = (ordenarPor != null) ? ordenarPor : TipoOrdenacao.NOME;
         DirecaoOrdenacao direcao = (direcaoOrdenacao != null) ? direcaoOrdenacao : DirecaoOrdenacao.ASC;
         return Sort.by(direcao.toSortDirection(), tipo.getTipo());
+    }
+
+    private String normalizaCodigo(String codigo){
+        if (codigo == null){
+            return null;
+        }
+        return codigo.trim().toUpperCase();
     }
 
 }

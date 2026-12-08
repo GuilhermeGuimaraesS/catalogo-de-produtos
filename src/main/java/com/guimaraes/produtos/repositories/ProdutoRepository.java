@@ -7,7 +7,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
-import java.util.List;
+import java.util.Optional;
 
 @Repository
 public interface ProdutoRepository extends JpaRepository<Produto, Long> {
@@ -16,4 +16,5 @@ public interface ProdutoRepository extends JpaRepository<Produto, Long> {
     boolean existsByCodigo(String codigo);
     boolean existsByNome(String nome);
     Page<Produto> findByCategoriaProduto(CategoriaProduto categoriaProduto, Pageable pageable);
+    Optional<Produto> findByCodigo(String codigo);
 }
