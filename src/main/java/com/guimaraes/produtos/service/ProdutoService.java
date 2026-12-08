@@ -2,6 +2,7 @@ package com.guimaraes.produtos.service;
 
 import com.guimaraes.produtos.dto.ProdutoRequestDTO;
 import com.guimaraes.produtos.dto.ProdutoResponseDTO;
+import com.guimaraes.produtos.dto.ProdutoUpdateRequestDTO;
 import com.guimaraes.produtos.enums.CategoriaProduto;
 import com.guimaraes.produtos.enums.DirecaoOrdenacao;
 import com.guimaraes.produtos.enums.TipoOrdenacao;
@@ -85,6 +86,34 @@ public class ProdutoService {
         return produtoRepository.findByCodigo(codigoNormalizado)
                 .map(produto -> produtoMapper.map(produto))
                 .orElseThrow(() -> new EntityNotFoundException("Produto não encontrado: " + codigoNormalizado));
+    }
+
+    @Transactional
+    public ProdutoResponseDTO update(ProdutoUpdateRequestDTO produtoUpdateRequestDTO, String codigo){
+
+        String codigoNormalizado = normalizaCodigo(codigo);
+
+        Produto produtoAuxiliar = produtoRepository.findByCodigo(codigoNormalizado)
+                .orElseThrow(() -> new EntityNotFoundException("Produto não encontrado: " + codigoNormalizado));
+
+        if (produtoUpdateRequestDTO.nome() != null
+                && !produtoUpdateRequestDTO.nome().isBlank()
+                && !produtoRepository.existsByNome(produtoUpdateRequestDTO.nome())
+        ){
+            produtoAuxiliar.setNome(produtoUpdateRequestDTO.nome().trim());
+        }
+
+        if (produtoUpdateRequestDTO.marca() != null && !produtoUpdateRequestDTO.marca().isBlank()){
+            produtoAuxiliar.setMarca(produtoUpdateRequestDTO.marca().trim());
+        }
+
+        if (produtoUpdateRequestDTO.preco() != null){
+            produtoAuxiliar.setPreco(produtoUpdateRequestDTO.preco());
+        }
+
+        Produto produtoAtualizado = produtoRepository.save(produtoAuxiliar);
+        return produtoMapper.map(produtoAtualizado);
+
     }
 
     private String gerarCodigoUnico(CategoriaProduto categoria) {

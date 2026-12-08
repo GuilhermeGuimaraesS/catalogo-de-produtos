@@ -2,6 +2,7 @@ package com.guimaraes.produtos.controller;
 
 import com.guimaraes.produtos.dto.ProdutoRequestDTO;
 import com.guimaraes.produtos.dto.ProdutoResponseDTO;
+import com.guimaraes.produtos.dto.ProdutoUpdateRequestDTO;
 import com.guimaraes.produtos.enums.*;
 import com.guimaraes.produtos.service.ProdutoService;
 import lombok.RequiredArgsConstructor;
@@ -47,4 +48,11 @@ public class ProdutoController {
         return ResponseEntity.ok(produtoService.findByCodigo(codigo));
     }
 
+    @PutMapping("/{codigo}")
+    public ResponseEntity<ProdutoResponseDTO> update(
+            @RequestBody ProdutoUpdateRequestDTO produtoUpdateRequestDTO,
+            @PathVariable String codigo
+    ){
+        return ResponseEntity.ok(produtoService.update(produtoUpdateRequestDTO, codigo));
+    }
 }
