@@ -23,6 +23,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.security.SecureRandom;
 import java.util.List;
+import java.util.Optional;
 
 @RequiredArgsConstructor
 @Service
@@ -114,6 +115,17 @@ public class ProdutoService {
         Produto produtoAtualizado = produtoRepository.save(produtoAuxiliar);
         return produtoMapper.map(produtoAtualizado);
 
+    }
+
+    public void delete(String codigo){
+
+        String codigoNormalizado = normalizaCodigo(codigo);
+        Optional<Produto> produto = produtoRepository.findByCodigo(codigoNormalizado);
+
+        if (produto.isEmpty()){
+            throw new EntityNotFoundException("Produto não encontrado: " + codigoNormalizado);
+        }
+        produtoRepository.delete(produto.get());
     }
 
     private String gerarCodigoUnico(CategoriaProduto categoria) {

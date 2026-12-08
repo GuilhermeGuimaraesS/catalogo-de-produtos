@@ -55,4 +55,10 @@ public class ProdutoController {
     ){
         return ResponseEntity.ok(produtoService.update(produtoUpdateRequestDTO, codigo));
     }
+
+    @DeleteMapping("/{codigo}")
+    public ResponseEntity<Void> delete(@PathVariable String codigo){
+        produtoService.delete(codigo);
+        return ResponseEntity.noContent().build();
+    }
 }
